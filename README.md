@@ -1,472 +1,285 @@
-# ZakatDAO: Decentralized Zakat Distribution Platform
+<p align="center"><img src="docs/banner.svg" alt="ZakatDAO: zakat collection and distribution prototype with a hash-linked ledger, DAO voting and a governance token" width="100%"></p>
 
-🏆 **The Only Solo Award-Winning Project @ Universiti Malaya Hackathon 2025**
+<p align="center">
+  <img alt="Solidity 0.8.17" src="https://img.shields.io/badge/Solidity-0.8.17-363636?style=flat-square&logo=solidity&logoColor=white">
+  <img alt="Flask 2.3.3" src="https://img.shields.io/badge/Flask-2.3.3-000000?style=flat-square&logo=flask&logoColor=white">
+  <img alt="Hardhat 2.23" src="https://img.shields.io/badge/Hardhat-2.23-FFF100?style=flat-square">
+  <img alt="Polygon testnet" src="https://img.shields.io/badge/Polygon-testnet-7B3FE4?style=flat-square&logo=polygon&logoColor=white">
+  <img alt="Status: hackathon prototype" src="https://img.shields.io/badge/status-hackathon%20prototype-64748b?style=flat-square">
+  <img alt="Award: Universiti Malaya Hackathon 2025" src="https://img.shields.io/badge/award-UM%20Hackathon%202025-10b981?style=flat-square">
+  <img alt="Last commit" src="https://img.shields.io/github/last-commit/JienWeng/ZakatDAO?style=flat-square">
+</p>
 
-*By Jien Weng*
+<p align="center">
+  <a href="https://zakatdao.onrender.com">Live demo</a> ·
+  <a href="Documentations/ZakatDao-pitch.pdf">Pitch deck</a> ·
+  <a href="https://jienweng.netlify.app/assets/misc/report-ZakatDAO.pdf">Solution overview</a> ·
+  <a href="Documentations">Documentations folder</a>
+</p>
 
-ZakatDAO is a pioneering decentralized platform designed to modernize and automate the distribution of zakat, ensuring **transparency**, **Shariah-compliance**, and **community-driven governance**. Recognized for its impactful and innovative approach at the Universiti Malaya Hackathon 2025, ZakatDAO leverages blockchain, DAO governance, and xAI prioritization to deliver a secure, efficient, and inclusive system for zakat management.
+## Overview
 
-[![ZakatDAO Image](img/banner.png)](https://zakatdao.onrender.com)
+ZakatDAO is a prototype platform for collecting and distributing zakat in a way that is transparent, Shariah-compliant and governed by the community. Jien Weng built it on his own, and it was **the only solo award-winning project at the Universiti Malaya Hackathon 2025**.
 
----
+Zakat, one of the five pillars of Islam, requires Muslims to give a portion of their wealth to those in need, across eight asnaf (recipient groups) defined by Islamic law. Traditional distribution can suffer from limited transparency, costly intermediaries and poor reach into rural or underbanked communities. ZakatDAO explores how a public ledger, DAO voting, priority scoring and e-wallet vouchers could address those problems while state Islamic councils keep oversight.
 
-## Table of Contents
+The repository contains a working Flask web app (donations, a hash-linked public ledger, DAO proposals and voting, scored disbursements, vouchers) and a Solidity governance token with a Hardhat deployment script for the Polygon testnet.
 
-1. [Introduction](#introduction)
-2. [Concept and Vision](#concept-and-vision)
-3. [Objectives](#objectives)
-4. [State-by-State Implementation](#state-by-state-implementation)
-5. [Features](#features)
-6. [Technical Architecture](#technical-architecture)
-7. [Governance Model](#governance-model)
-8. [xAI Integration for Prioritization](#xai-integration-for-prioritization)
-9. [Setup Instructions](#setup-instructions)
-10. [Usage Guide](#usage-guide)
-11. [API Endpoints](#api-endpoints)
-12. [URL Guide](#url-guide)
-13. [Tech Stack](#tech-stack)
-14. [Deployment Instructions](#deployment-instructions)
-15. [Security Considerations](#security-considerations)
-16. [Testing](#testing)
-17. [Monitoring](#monitoring)
-18. [Future Improvements](#future-improvements)
-19. [Contact and Support](#contact-and-support)
----
+## Highlights
 
-## Introduction
+- **Hash-linked public ledger.** Every donation (`IN`) and disbursement (`OUT`) is appended to `data/ledger.csv` with a block height, a SHA-256 block hash, the previous block's hash and two validator signatures. `/api/verify-chain` checks the chain.
+- **DAO proposals and weighted voting.** Manual disbursements become proposals. Authority and donor votes are weighted, with a 24-hour window, at least 3 votes and a 60% weighted approval threshold.
+- **Governance token (ZGT).** A non-transferable ERC-20 with 0 decimals and owner-only minting and burning. In the web app, donors earn ZGT for donating and voting.
+- **Priority-scored disbursement.** Recipients are scored out of 10 from asnaf category, family size, monthly income and eligibility, then funded in score order, with a simulation mode before anything is written.
+- **Vouchers with QR codes.** Each donation gets a voucher code and a downloadable voucher with a QR code. Usage at partner merchants is tracked per voucher.
+- **Touch 'n Go integration (simulated).** Disbursements can be sent to a mock TNG eWallet, with merchants and transactions logged locally.
 
-Zakat, one of the five pillars of Islam, mandates that Muslims donate a portion of their wealth to support those in need, categorized into eight asnaf (recipient groups) as defined by Islamic law. Traditional zakat distribution systems often face challenges such as lack of transparency, inefficiencies due to intermediaries, and limited accessibility for rural or underbanked communities. ZakatDAO addresses these issues by introducing a decentralized, blockchain-based platform that automates and democratizes zakat distribution while adhering to Shariah principles.
+## Screenshots
 
-ZakatDAO integrates cutting-edge technologies:
+[![ZakatDAO home page](img/banner.png)](https://zakatdao.onrender.com)
 
-- **Blockchain**: For immutable, transparent record-keeping.
-- **DAO Governance**: For community-driven decision-making.
-- **xAI**: For AI-powered recipient prioritization.
-- **E-Wallets and Vouchers**: For accessible and inclusive disbursements.
+| | |
+|---|---|
+| <img src="docs/screenshots/ledger.png" alt="Public transaction ledger with 3D block view"><br><sub>Public ledger with a 3D view of linked blocks</sub> | <img src="docs/screenshots/donate.png" alt="Donation form"><br><sub>Donation form</sub> |
+| <img src="docs/screenshots/proposals.png" alt="DAO proposals"><br><sub>DAO proposals and voting status</sub> | <img src="docs/screenshots/ai.png" alt="AI-powered disbursement"><br><sub>Scored disbursement (admin)</sub> |
+| <img src="docs/screenshots/allocations.png" alt="Zakat allocation policies"><br><sub>Allocation policies across the eight asnaf</sub> | <img src="docs/screenshots/tokens.png" alt="Governance token dashboard"><br><sub>ZGT governance token dashboard</sub> |
 
-The platform is designed to operate on a state-by-state basis, ensuring alignment with local Islamic councils while empowering donors and stakeholders to participate in governance.
+<sub>Captured from a local run with the sample data in <code>data/</code>.</sub>
 
----
+## How it works
 
-## ZakatDAO Hub
+```mermaid
+flowchart LR
+    D([Donor]) -->|"/donate"| DON[Donation and voucher]
+    DON -->|"IN entry"| L[("Hash-linked ledger<br/>data/ledger.csv")]
+    DON -->|"ZGT reward"| T[("Token balances<br/>data/tokens.json")]
+    DON --> Q[QR voucher]
 
-Welcome to the ZakatDAO hub! Here you can find important resources to better understand the platform:
+    A([Admin]) -->|"/disburse"| P[DAO proposal]
+    D -->|vote| P
+    AU([Authority]) -->|vote| P
+    P -->|"approved: 60% weighted, 3+ votes"| L
 
-- [Solution Overview PDF](https://jienweng.netlify.app/assets/misc/report-ZakatDAO.pdf)
-- [Pitch Deck PDF](https://github.com/JienWeng/ZakatDAO/blob/main/Documentations/ZakatDao-pitch.pdf)
-- [Live Demo](https://zakatdao.onrender.com)
+    A -->|"/admin/ai-disbursement"| S["Priority scoring<br/>ai_disbursement.py"]
+    S -->|"OUT entries"| L
 
-Else, please find it under the [Documentations Folder](https://github.com/JienWeng/ZakatDAO/tree/main/Documentations).
+    L --> TNG[Simulated TNG eWallet]
+    TNG --> U[Voucher usage at merchants]
+    L --> PUB["Public ledger and /api/ledger.json"]
 
----
-
-## Concept and Vision
-
-ZakatDAO reimagines zakat distribution as a decentralized, community-driven process that leverages technology to uphold Islamic values. The platform aims to:
-
-- **Ensure Transparency**: Every transaction, vote, and disbursement is recorded on an immutable blockchain ledger, publicly accessible to donors, recipients, and authorities.
-- **Uphold Shariah Compliance**: The system adheres to Islamic principles, ensuring funds are distributed to the eight asnaf groups in a fair and compliant manner.
-- **Empower Communities**: Through DAO governance, donors and state authorities collaborate to make decisions on fund allocation and policy changes.
-- **Enhance Accessibility**: By integrating e-wallets (e.g., TNG, Boost, FPX) and QR code-enabled vouchers, ZakatDAO ensures that zakat reaches both urban and rural communities.
-- **Maximize Efficiency**: AI-driven prioritization and smart contracts eliminate intermediaries, reducing costs and accelerating disbursements.
-
-The vision is to create a global standard for zakat distribution that is transparent, inclusive, and technologically advanced, starting with a state-by-state rollout to align with local regulations and Islamic councils.
-
----
-
-## Objectives
-
-ZakatDAO is built with the following objectives:
-
-1. **Transparency**: Provide a publicly accessible blockchain ledger to track all donations, votes, and disbursements.
-2. **Shariah Compliance**: Ensure zakat funds are allocated to the eight asnaf groups as per Islamic law, with oversight from state Islamic councils.
-3. **Decentralized Governance**: Enable donors and state authorities to participate in decision-making through a DAO, with state councils holding 51% voting weight and donors 49%.
-4. **Inclusivity**: Support underbanked and rural communities through e-wallet integration and offline vouchers.
-5. **Efficiency**: Use xAI for recipient prioritization and smart contracts for automated disbursements, minimizing operational costs.
-
----
-
-## State-by-State Implementation
-
-To ensure alignment with local regulations and Islamic governance, ZakatDAO will be implemented on a state-by-state basis, starting with a pilot in Malaysia. Each state will have its own instance of the platform, customized to integrate with local Islamic councils and e-wallet providers. Key aspects of the state-by-state approach include:
-
-- **Local Islamic Council Oversight**: State Islamic councils will hold 51% of the voting weight in the DAO, ensuring Shariah compliance and regulatory alignment. Donors collectively hold 49%, empowering community participation while respecting authority.
-- **Customized E-Wallet Integration**: Each state will integrate with locally popular e-wallets (e.g., TNG, Boost, FPX in Malaysia) to ensure accessibility.
-- **Localized Asnaf Prioritization**: xAI models will be trained on state-specific data to prioritize recipients based on local socioeconomic conditions.
-- **State-Specific Blockchain Ledger**: Each state will maintain its own blockchain ledger, ensuring data sovereignty and compliance with local laws.
-- **Phased Rollout**: The pilot will begin in one state (e.g., Selangor, Malaysia), with learnings applied to subsequent states. Each state will have its own governance token (ZGT) and smart contracts.
-
-This approach ensures scalability while respecting regional differences in governance and infrastructure.
-
----
-
-## Features
-
-### Donor Interface
-
-- **Donation**: Contribute via e-wallets or FPX, with instant confirmation and voucher issuance.
-- **Transparency**: View the live blockchain ledger of all transactions, including donations and disbursements.
-- **Voting**: Participate in DAO governance by voting on fund allocation (e.g., education, healthcare) and policy proposals.
-- **Vouchers**: Download digital or printable vouchers showing donation usage, redeemable at partner merchants.
-
-### AI-Driven Disbursement
-
-- **xAI Prioritization**: Uses xAI models to score recipients based on need, ensuring fair and data-driven fund allocation.
-- **Hybrid Decision-Making**: Combines xAI scores with donor and authority votes for disbursement decisions.
-- **Manual Override**: Large or sensitive disbursements require DAO voting for approval.
-
-### DAO Governance
-
-- **Smart Contracts**: Transparent, community-driven voting via Solidity-based smart contracts.
-- **Multi-Signature**: Large fund releases require multiple signatures from authorities and donors.
-- **Immutable Records**: All governance decisions are recorded on-chain for auditability.
-
-### Real-World Integration
-
-- **E-Wallet Support**: Integrates with TNG, Boost, FPX, and other local payment systems.
-- **Offline Vouchers**: QR code-enabled vouchers for recipients without digital access, redeemable at partner merchants.
-- **Tracking**: Donors and recipients can track disbursements and voucher usage in real-time.
-
----
-
-## Technical Architecture
-
-ZakatDAO's architecture is modular and scalable, integrating multiple technologies to deliver a seamless experience.
-
-### Core Components
-
-1. **Flask Backend**: Handles API requests, user authentication, and integration with smart contracts.
-2. **Smart Contracts**: Written in Solidity, deployed on Ethereum or Polygon for governance and token management.
-3. **Blockchain Ledger**: An immutable CSV-based ledger for transaction records, with block height and hash validation.
-4. **DAO Governance System**: Manages proposals, voting, and token-based governance.
-5. **xAI Disbursement Engine**: Uses xAI models to prioritize recipients based on socioeconomic data.
-
-### Data Flow
-```bash
-[User Interface] → [Flask Backend] → [Smart Contracts]
-↓
-[Blockchain Ledger] ← [DAO Voting] → [ZGT Token System]
-↓
-[xAI Engine] → [Disbursement System] → [E-Wallet Integration]
+    subgraph Chain["Polygon testnet (Hardhat)"]
+      ZGT[ZakatGovernanceToken.sol]
+    end
 ```
 
+The web app keeps its state in JSON and CSV files under `data/`. The ZGT contract and its deploy script stand alone: the app tracks token balances in `data/tokens.json` rather than calling the contract.
 
-### Key Systems
+### Governance token (ZGT)
 
-#### Governance Token (ZGT)
+Reward rules from `utils/rewards.py`:
 
-- **Type**: Non-transferable ERC-20 token.
-- **Purpose**: Used for weighted voting in the DAO.
-- **Minting Rules**:
-  - 1 ZGT per 10 RM donated (max 100 ZGT per donation).
-  - 50 ZGT bonus for first-time donors.
-  - 5 ZGT for voting in a proposal.
-  - 20 ZGT for approved proposals.
-- **State-Specific**: Each state has its own ZGT instance.
+| Action | ZGT |
+|---|---|
+| Donation | 1 per RM 10 donated, up to 100 per donation |
+| First donation | 50 bonus |
+| Voting on a proposal | 5 |
+| Approved proposal | 20 |
 
-#### DAO Voting System
+The contract (`contracts/ZakatGovernanceToken.sol`) only lets the owner and approved contracts transfer tokens, so ZGT cannot be traded.
 
-- **Voting Weight**: State Islamic councils (51%) + Donors (49%).
-- **Approval Threshold**: 60% weighted approval.
-- **Minimum Votes**: 3 votes per proposal.
-- **Voting Period**: 24 hours.
-- **Proposal Types**:
-  - Disbursement proposals (e.g., fund allocation to specific asnaf).
-  - Allocation policy proposals (e.g., percentage changes for asnaf categories).
+### DAO voting
 
-#### Blockchain Ledger
+From `dao_voting.py`:
 
-- **Structure**:
+- **Window:** 24 hours.
+- **Quorum:** at least 3 votes. A proposal is rejected only once it has 6 or more votes without reaching approval.
+- **Approval:** a weighted approval of 60% or more, combining the authority approval rate and the donor approval rate.
+- **Weights:** the prototype weights authorities and donors at 50% each. The governance design gives state Islamic councils 51% and donors 49%.
+- **Proposal types:** disbursements (for example, funds for a named recipient) and allocation policy changes (asnaf percentages and usage categories). Approved allocation proposals update `data/allocations.json`.
 
-  ```json
-  {
-    "transaction_id": "tx{uuid}",
-    "block_height": "n",
-    "block_hash": "{hash}",
-    "prev_block_hash": "{hash}",
-    "transaction_type": "IN/OUT",
-    "amount": "float",
-    "timestamp": "ISO-8601",
-    "signatures": ["validator1", "validator2"]
-  }
-  ```
+Default asnaf allocations: fakir 25%, miskin 25%, amil 12.5%, muallaf 12.5%, and riqab, gharimin, fisabilillah and ibnu sabil 6.25% each.
 
-  Validation: Chain integrity is verified via `/api/verify-chain.`
+### Priority scoring
 
-# Governance Model
+`ai_disbursement.py` scores each recipient out of 10:
 
+- a base score multiplied by an asnaf category weight (fakir 1.8, miskin 1.6, riqab 1.4, gharimin and ibnu sabil 1.3, muallaf 1.2, fisabilillah 1.1);
+- plus 0.8 per family member, capped at 3;
+- multiplied by 1.4, 1.2 or 1.1 for monthly income under RM 2,000, RM 3,000 or RM 4,000;
+- multiplied by 0.3 if the recipient is not yet eligible again.
 
-ZakatDAO's governance is designed to balance authority oversight with community participation, implemented through a DAO with the following rules:
+Recipients are funded in score order, up to 90% of available funds by default, at RM 1,500 times the score ratio, with a minimum of RM 30 per payment. In the wider design these scores are recommendations: large or sensitive disbursements still go to a DAO vote.
 
--   **Voting Weight**:
-    -   State Islamic councils: 51% (ensuring Shariah compliance and regulatory alignment).
-    -   Donors: 49% (collective weight, proportional to ZGT holdings).
--   **Proposal Types**:
-    -   **Disbursement Proposals**: For specific fund allocations (e.g., 100,000 RM for education).
-    -   **Allocation Policy Proposals**: For changing asnaf percentages or usage priorities.
--   **Voting Process**:
-    -   Proposals are created by admins at `/dao/allocations/propose` or `/proposal/<id>`.
-    -   Voting is open for 24 hours, requiring a minimum of 3 votes and 60% weighted approval.
-    -   Approved proposals are auto-executed via smart contracts.
--   **Multi-Signature**: Large disbursements require signatures from multiple validators (e.g., council members and top donors).
--   **Transparency**: All votes and outcomes are recorded on the blockchain ledger.
+### Ledger entry
 
-This model ensures that state authorities maintain control while donors have a meaningful voice, fostering trust and collaboration.
+Each row in `data/ledger.csv` has these fields:
 
-# xAI Integration for Prioritization
-
-ZakatDAO leverages xAI's advanced AI models to prioritize recipients, ensuring fair and data-driven disbursements. The xAI engine is integrated as follows:
-
--   **Data Inputs**:
-    -   Socioeconomic data (e.g., income, family size, location).
-    -   Asnaf category (e.g., poor, needy, debtors).
-    -   State-specific factors (e.g., cost of living, unemployment rates).
--   **Scoring Process**:
-    -   xAI models assign a priority score to each recipient based on need and eligibility.
-    -   Scores are normalized to ensure fairness across asnaf groups.
--   **Hybrid Decision-Making**:
-    -   xAI scores are combined with DAO votes to determine final disbursements.
-    -   For manual disbursements, xAI scores serve as recommendations, subject to DAO approval.
--   **State-Specific Customization**:
-    -   xAI models are trained on state-specific datasets to reflect local conditions.
-    -   Regular retraining ensures models remain accurate and relevant.
--   **Transparency**:
-    -   Priority scores and AI decision logs are recorded on the blockchain for auditability.
-
-By using xAI, ZakatDAO ensures that zakat funds are allocated to those who need them most, while maintaining transparency and community oversight.
-
-Setup Instructions
-------------------
-
-To set up ZakatDAO locally, follow these steps:
-
-1.  **Clone the Repository**:
-
-    ```
-    git clone https://github.com/JienWeng/ZakatDAO
-    cd ZakatDAO
-    ```
-
-2.  **Set Up Virtual Environment**:
-
-    ```
-    python -m venv venv
-    source venv/bin/activate  # For Unix/macOS
-    venv\Scripts\activate     # For Windows
-    ```
-
-3.  **Install Dependencies**:
-
-    ```
-    chmod +x install_dependencies.sh
-    ./install_dependencies.sh
-    ```
-
-4.  **Configure Environment Variables**: Create a `.env` file in the root directory with the following:
-
-    ```
-    FLASK_SECRET_KEY=your-secret-key
-    ALCHEMY_API_KEY=your-alchemy-api-key
-    POLYGONSCAN_API_KEY=your-polygonscan-api-key
-    PRIVATE_KEY=your-wallet-private-key
-    ```
-
-5.  **Run the Application**:
-
-    ```
-    flask run
-    ```
-
-# Usage Guide
-
-### Donation Flow
-
-1.  Navigate to `/donate`.
-2.  Fill in donation details (amount, payment method).
-3.  Receive a unique voucher code.
-4.  Track donation status in the public ledger at `/ledger`.
-
-### Disbursement Flow
-
-1.  Log in as admin at `/admin/login`.
-2.  Review available funds at `/admin`.
-3.  Choose disbursement method:
-    -   Manual: `/disburse`.
-    -   AI-Powered: `/admin/ai-disbursement`.
-4.  Monitor transactions at `/ledger`.
-
-### Voucher Usage
-
-1.  Recipients receive a TNG voucher (digital or printable).
-2.  Use the voucher at partner merchants via QR code.
-3.  Transactions are logged in `usage.csv`.
-4.  View usage history at `/voucher/<code>/usage`.
-
-# API Endpoints
-
-### Public APIs
-
-```
-GET /api/ledger.json
-- Description: View all transactions.
-- Query Params:
-  - type: IN/OUT
-  - user: Filter by user ID
-  - voucher: Filter by voucher code
-  - start_date: Filter from date (ISO-8601)
-  - end_date: Filter to date (ISO-8601)
-- Response: JSON array of transactions
-
-GET /voucher/<code>
-- Description: Get voucher details and usage history.
-- Response: JSON with voucher details and usage log
+```text
+transaction_id, block_height, block_hash, prev_block_hash, transaction_type (IN/OUT),
+timestamp, amount, user, email, notes, voucher_code, zakat_type_id, zakat_type_name,
+recipient_id, disbursement_type, signatures
 ```
 
-### Admin APIs
+## Concept and roadmap
 
-```
-POST /api/disburse
-- Description: Disburse funds to a recipient.
-- Headers: Authorization: Bearer <token>
-- Body:
-  - recipient_id: string
-  - amount: float
-  - zakat_type_id: int
-- Response: JSON with transaction details
+The aim is a zakat system where every donation, vote and disbursement is publicly visible, funds reach the eight asnaf fairly, and donors share decisions with the authorities.
 
-GET /api/verify-chain
-- Description: Verify ledger integrity.
-- Response: JSON with validation status and latest block
-```
+**Objectives**
 
-# URL Guide
+1. **Transparency:** a public ledger of all donations, votes and disbursements.
+2. **Shariah compliance:** allocation to the eight asnaf, overseen by state Islamic councils.
+3. **Shared governance:** donors and state authorities decide together through the DAO.
+4. **Inclusion:** e-wallets (TNG, Boost, FPX) and QR vouchers for underbanked and rural recipients.
+5. **Efficiency:** priority scoring and smart contracts to remove intermediaries and reduce operating costs.
 
+**State-by-state rollout (planned).** Each state would run its own instance, connected to its Islamic council and local e-wallets, with its own ledger, governance token and contracts. Councils would hold 51% of the voting weight. The plan starts with a pilot in one state (for example, Selangor); the pitch deck proposes a 6-month pilot programme before onboarding the remaining state councils.
 
-### Public Pages
+**Future improvements**
 
--   `/`: Home page.
--   `/donate`: Donation form.
--   `/ledger`: Public transaction ledger.
--   `/voucher/<code>`: View voucher details.
--   `/voucher/<code>/usage`: View voucher usage history.
+1. Layer 2 scaling (Optimism or Arbitrum) for lower transaction costs.
+2. Real-time data feeds for more accurate prioritisation.
+3. iOS and Android apps for donors and recipients.
+4. More payment systems, including international ones such as PayPal or Alipay.
+5. Impact reports and analytics for donors.
+6. Expansion beyond Malaysia.
+7. A sadaqah-based DAO for more general giving.
 
-### Admin Interface
-
--   `/admin`: Admin dashboard.
--   `/admin/login`: Admin login page.
--   `/admin/logout`: Admin logout.
--   `/admin/recipients`: Manage recipients.
--   `/admin/ai-disbursement`: AI-powered disbursement interface.
-
-### DAO Voting System
-
--   `/proposal/<id>`: View proposal details.
--   `/proposal/<id>/vote`: Cast vote on a proposal (requires authentication).
--   `/dao`: DAO governance dashboard.
--   `/dao/proposals`: View all proposals.
--   `/dao/allocations`: View current allocation policies.
--   `/dao/allocations/propose`: Propose new allocation policy (admin only).
--   `/dao/vote/<id>`: Cast vote on a proposal.
-
-
-# Tech Stack
+## Tech stack
 
 | Layer | Technology |
-| --- | --- |
-| Frontend | React.js, Tailwind CSS |
-| Backend | Node.js / Flask (Python) |
-| Blockchain Layer | Ethereum / Polygon |
-| Smart Contracts | Solidity |
-| AI Models | Python (scikit-learn, TensorFlow, xAI) |
-| Off-chain Storage | IPFS |
-| E-Wallet Support | TNG, Boost, FPX |
-| Deployment | AWS, Docker |
+|---|---|
+| Web app | Python, Flask 2.3.3, Jinja2 templates |
+| Front end | Bootstrap 5.3, Bootstrap Icons, Chart.js, three.js (all via CDN) |
+| Smart contract | Solidity 0.8.17, OpenZeppelin ERC-20 and Ownable |
+| Tooling | Hardhat 2.23, hardhat-waffle, hardhat-etherscan |
+| Network | Polygon Mumbai testnet via Alchemy, verification on Polygonscan |
+| Data | JSON and CSV files in `data/` |
+| Vouchers | qrcode, Pillow |
+| Payments | Touch 'n Go eWallet (simulated) |
 
-# Deployment Instructions
+The original design also proposed React and Tailwind CSS, IPFS for off-chain storage, machine-learning models for prioritisation, and AWS and Docker for deployment. These are not part of this repository.
 
-### Smart Contract Deployment
+## Quick start
 
-1.  **Install Dependencies**:
+Requirements: Python 3 and pip. Node.js is only needed for the smart contract.
 
-    ```
-    npm install --save-dev hardhat @nomiclabs/hardhat-waffle @nomiclabs/hardhat-etherscan dotenv
-    ```
+```bash
+git clone https://github.com/JienWeng/ZakatDAO
+cd ZakatDAO
 
-2.  **Configure Network**: Update `hardhat.config.js`:
+python -m venv venv
+source venv/bin/activate         # Windows: venv\Scripts\activate
 
-    ```
-    networks: {
-      mumbai: {
-        url: `https://polygon-mumbai.g.alchemy.com/v2/${process.env.ALCHEMY_API_KEY}`,
-        accounts: [process.env.PRIVATE_KEY]
-      }
-    }
-    ```
-
-3.  **Deploy Contract**:
-
-    ```
-    npx hardhat run scripts/deploy.js --network mumbai
-    ```
-
-4.  **Verify on Polygonscan**: The contract will be automatically verified. Check status at <https://mumbai.polygonscan.com/>.
-
-### Backend Deployment
-
-1.  **Install Dependencies**:
-
-    ```
-    pip install -r requirements.txt
-    ```
-
-2.  **Set Environment Variables**: Ensure `.env` includes:
-
-    ```
-    FLASK_SECRET_KEY=
-    ALCHEMY_API_KEY=
-    POLYGONSCAN_API_KEY=
-    ```
-
-3.  **Deploy with Docker**:
-
-    ```
-    docker build -t zakatdao .
-    docker run -p 5000:5000 zakatdao
-    ```
-
-# Security Considerations
-
--   **Access Control**: Admin authentication, donor verification, and vote weight validation.
--   **Smart Contract Security**: Non-transferable tokens, owner-only minting, restricted transfers.
--   **Data Integrity**: Blockchain verification, multi-signature transactions, chain integrity checks.
--   **Privacy**: Recipient data is anonymized, and sensitive information is stored off-chain on IPFS.
-
-# Testing
-
-### Smart Contract Tests
-
-```
-npx hardhat test test/ZakatGovernanceToken.test.js
+pip install -r requirements.txt  # or: chmod +x install_dependencies.sh && ./install_dependencies.sh
+flask run                        # or: python app.py
 ```
 
+Open <http://127.0.0.1:5000>. The demo admin account is defined in `app.py`. If installation fails (for example, `distutils` or Pillow errors on Python 3.12), see [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
-# Future Improvements
+### Deploy the governance token (optional)
 
+Create a `.env` file with `ALCHEMY_API_KEY`, `PRIVATE_KEY` and `POLYGONSCAN_API_KEY`, then run:
 
-1.  **Layer 2 Scaling**: Transition to Optimism or Arbitrum for lower transaction costs.
-2.  **Enhanced xAI Models**: Incorporate real-time data feeds for more accurate prioritization.
-3.  **Mobile App**: Develop iOS and Android apps for donor and recipient access.
-4.  **Additional E-Wallets**: Support international payment systems like PayPal or Alipay.
-5.  **Advanced Analytics**: Provide donors with detailed impact reports and visualizations.
-6. **Global Expansion**: Expand the platform to reach people globally.
-7. **Sadaqah Application**: Apply to Sadaqah-based DAO for more general application.
+```bash
+npm install
+npx hardhat run scripts/deploy.js --network mumbai
+```
 
+`scripts/deploy.js` deploys `ZakatGovernanceToken`, waits for 6 block confirmations and then verifies the contract on Polygonscan.
 
-# Contact and Support
+### Usage
 
--   **GitHub**: Report issues at <https://github.com/JienWeng/ZakatDAO>.
--   **Troubleshooting**: Refer to `TROUBLESHOOTING.md` in the repository.
--   **Email**: Contact <laijienweng@gmail.com> for inquiries.
+- **Donate:** go to `/donate`, enter an amount and receive a voucher code. Track it on `/ledger` or `/voucher/<code>`.
+- **Disburse:** log in at `/admin/login`, review funds on `/admin`, then use `/disburse` (creates a DAO proposal) or `/admin/ai-disbursement` (scored, with a simulation option).
+- **Vote:** view proposals on `/dao/proposals` and vote from `/proposal/<id>`.
+- **Vouchers:** recipients use a TNG voucher at partner merchants. Usage is logged to `data/usage.csv` and shown on `/voucher/<code>/usage`.
 
+<details>
+<summary><strong>Pages and API endpoints</strong></summary>
 
-*ZakatDAO is a community-driven initiative to revolutionize zakat distribution. Join us in building a transparent, inclusive, and Shariah-compliant future for zakat.*
+**Public pages**
+
+| Path | Purpose |
+|---|---|
+| `/` | Home |
+| `/donate` | Donation form |
+| `/confirmation` | Donation confirmation |
+| `/ledger` | Public transaction ledger |
+| `/voucher/<code>` | Voucher details |
+| `/voucher/<code>/usage` | Voucher usage history |
+| `/download-voucher/<code>` | Download a voucher |
+| `/donor/register`, `/donor/login`, `/donor/logout` | Donor accounts |
+
+**Admin**
+
+| Path | Purpose |
+|---|---|
+| `/admin/login`, `/admin/logout` | Admin session |
+| `/admin` | Admin dashboard |
+| `/admin/recipients` | Recipient management |
+| `/admin/ai-disbursement` | Scored disbursement |
+| `/disburse` | Manual disbursement (creates a proposal) |
+
+**DAO**
+
+| Path | Purpose |
+|---|---|
+| `/dao` | Governance dashboard |
+| `/dao/proposals` | All proposals |
+| `/proposal/<id>` | Proposal details |
+| `/proposal/<id>/vote`, `/dao/vote/<id>` | Cast a vote |
+| `/dao/allocations` | Current allocation policies |
+| `/dao/allocations/propose` | Propose an allocation change (admin) |
+| `/dao/tokens` | ZGT balances |
+| `/dao/tokens/mint` | Mint ZGT (admin) |
+
+**JSON API**
+
+| Endpoint | Description |
+|---|---|
+| `GET /api/ledger.json` | All transactions. Filters: `type` (IN/OUT), `user`, `voucher`, `start_date`, `end_date` (ISO-8601) |
+| `GET /api/voucher/<code>.json` | Voucher details |
+| `GET /api/qrcode/<code>` | Voucher QR code |
+| `GET /api/verify-chain` | Ledger integrity and latest block height |
+| `POST /api/disburse` | Disburse to a recipient (admin session). Body: `recipient_id`, `amount`, `zakat_type_id` |
+
+</details>
+
+## Security
+
+- **Access control:** admin sessions for disbursement and minting, donor accounts for voting.
+- **Contract:** non-transferable token, owner-only minting and burning, restricted transfers.
+- **Data integrity:** each ledger entry is linked to the previous one by hash, and the chain can be verified.
+- **Privacy (design):** recipient data anonymised, with sensitive information kept off-chain.
+
+This is a hackathon prototype. Credentials and keys in the code are for demonstration only.
+
+## Project structure
+
+```text
+ZakatDAO/
+├── app.py                 # Flask app: routes, donations, vouchers, ledger, DAO
+├── ai_disbursement.py     # Recipient priority scoring and allocation
+├── dao_voting.py          # Proposals, weighted voting, allocation policies
+├── ledger_utils.py        # Hash-linked ledger writer
+├── tng_integration.py     # Simulated Touch 'n Go wallet and voucher usage
+├── config.py              # Zakat types
+├── utils/rewards.py       # ZGT reward rules
+├── contracts/             # ZakatGovernanceToken.sol
+├── scripts/deploy.js      # Hardhat deploy and verify
+├── hardhat.config.js
+├── data/                  # Sample ledger, recipients, proposals and tokens
+├── templates/, static/    # Jinja2 pages, CSS, JS and images
+├── Documentations/        # Pitch deck and solution overview
+└── TROUBLESHOOTING.md
+```
+
+## Credits
+
+Designed and built by **Jien Weng Lai** as a solo project for the Universiti Malaya Hackathon 2025.
+
+Questions or issues: open an issue on this repository or email <laijienweng@gmail.com>.
+
+## Licence
+
+This repository has no licence file yet, so all rights are reserved by default. The Solidity contract carries an `SPDX-License-Identifier: MIT` header.
