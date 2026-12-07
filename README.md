@@ -176,7 +176,7 @@ pip install -r requirements.txt  # or: chmod +x install_dependencies.sh && ./ins
 flask run                        # or: python app.py
 ```
 
-Open <http://127.0.0.1:5000>. The demo admin account is defined in `app.py`. If installation fails (for example, `distutils` or Pillow errors on Python 3.12), see [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
+Open <http://127.0.0.1:5000>. For the admin pages, set `ZAKATDAO_ADMIN_PASSWORD` (and optionally `ZAKATDAO_ADMIN_USERNAME`, default `admin`) before starting the app. If installation fails (for example, `distutils` or Pillow errors on Python 3.12), see [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
 ### Deploy the governance token (optional)
 

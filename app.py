@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw, ImageFont
 from utils.rewards import award_tokens, get_reward_amount
 
 app = Flask(__name__)
-app.secret_key = 'your_secret_key'  # Change this to a random secret key
+app.secret_key = os.environ.get('ZAKATDAO_SECRET_KEY') or os.urandom(32)
 
 # Initialize DAO voting
 dao = DaoVoting()
@@ -48,8 +48,8 @@ app.config['ZAKAT_TYPES'] = ZAKAT_TYPES
 app.config['ZAKAT_TYPES_BY_ID'] = ZAKAT_TYPES_BY_ID
 
 # Simple admin auth
-ADMIN_USERNAME = "admin"
-ADMIN_PASSWORD = "admin123"  # For demo only, use better auth in production
+ADMIN_USERNAME = os.environ.get("ZAKATDAO_ADMIN_USERNAME", "admin")
+ADMIN_PASSWORD = os.environ.get("ZAKATDAO_ADMIN_PASSWORD")  # set before running; admin login is disabled when unset
 
 # Simple donor storage (for demo purposes)
 DONORS_FILE = 'data/donors.json'
@@ -577,7 +577,7 @@ def admin_login():
         username = request.form.get('username')
         password = request.form.get('password')
         
-        if username == ADMIN_USERNAME and password == ADMIN_PASSWORD:
+        if ADMIN_PASSWORD and username == ADMIN_USERNAME and password == ADMIN_PASSWORD:
             session['admin_logged_in'] = True
             next_url = request.args.get('next', url_for('admin_dashboard'))
             return redirect(next_url)
