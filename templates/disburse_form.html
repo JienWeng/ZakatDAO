@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Disburse Funds - Zakat DAO{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/admin.css">
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-2">Manual Disbursement</h1>
+            <p class="lead text-muted mb-0">Create a new disbursement proposal</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('admin_recipients') }}" class="btn btn-outline-primary">
+                <i class="bi bi-people me-2"></i>View Recipients
+            </a>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div class="alert alert-info">
+        <strong>Note:</strong> This form initiates a DAO voting process for fund disbursement. Both authorities and donors will need to approve the disbursement before it is executed.
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('disburse_funds') }}">
+                <div class="mb-3">
+                    <label for="zakat_type_id" class="form-label">Zakat Type</label>
+                    <select class="form-select" id="zakat_type_id" name="zakat_type_id" required>
+                        <option value="" selected disabled>Select zakat type...</option>
+                        {% for zakat_type in zakat_types %}
+                        <option value="{{ zakat_type.id }}">{{ zakat_type.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="amount" class="form-label">Disbursement Amount (RM)</label>
+                    <div class="input-group">
+                        <span class="input-group-text">RM</span>
+                        <input type="number" class="form-control" id="amount" name="amount" 
+                               min="1" step="0.01" required placeholder="Enter amount">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="recipient_id" class="form-label">Recipient</label>
+                    <select class="form-select" id="recipient_id" name="recipient" required>
+                        <option value="" selected disabled>Select recipient...</option>
+                        {% for category, recipients in recipients_by_category.items() %}
+                        <optgroup label="{{ category }}">
+                            {% for recipient in recipients %}
+                            <option value="{{ recipient.id }}" data-category="{{ recipient.category_name }}">
+                                {{ recipient.name }} ({{ recipient.category_name }})
+                            </option>
+                            {% endfor %}
+                        </optgroup>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="notes" class="form-label">Disbursement Notes</label>
+                    <textarea class="form-control" id="notes" name="notes" rows="3" 
+                        placeholder="Enter reason for disbursement and any special considerations"></textarea>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="voucher_code" class="form-label">Source Voucher (Optional)</label>
+                    <input type="text" class="form-control" id="voucher_code" name="voucher_code" 
+                        value="{{ voucher_code or '' }}"
+                        placeholder="Enter voucher ID to disburse from specific donation">
+                    <div class="form-text">If not specified, the oldest matching voucher will be used.</div>
+                </div>
+                
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary">Submit for DAO Approval</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

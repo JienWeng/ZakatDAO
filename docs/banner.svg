@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="ZakatDAO">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1220"/><stop offset="1" stop-color="#16243b"/></linearGradient>
+<clipPath id="c"><rect width="1280" height="320" rx="18"/></clipPath><pattern id="d" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#ffffff" fill-opacity="0.06"/></pattern></defs>
+<rect width="1280" height="320" rx="18" fill="url(#g)"/><rect width="1280" height="320" rx="18" fill="url(#d)"/>
+<rect x="56" y="58" width="6" height="96" rx="3" fill="#10b981"/>
+<g clip-path="url(#c)"><circle cx="1150" cy="70" r="140" fill="#10b981" fill-opacity="0.07"/><circle cx="1210" cy="250" r="90" fill="#10b981" fill-opacity="0.05"/></g>
+<text x="84" y="82" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="3" fill="#10b981">HACKATHON · AWARD WINNER</text>
+<text x="84" y="134" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="52" font-weight="800" fill="#f8fafc">ZakatDAO</text>
+<text x="84" y="178" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#cbd5e1">Zakat collection and distribution prototype with a hash-linked ledger, DAO</text>
+<text x="84" y="208" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#cbd5e1">voting and a governance token.</text>
+<rect x="84" y="240" width="324" height="34" rx="17" fill="#ffffff" fill-opacity="0.07" stroke="#10b981" stroke-opacity="0.55"/>
+<text x="102" y="262" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#e2e8f0">Universiti Malaya Hackathon 2025</text>
+<rect x="420" y="240" width="171" height="34" rx="17" fill="#ffffff" fill-opacity="0.07" stroke="#10b981" stroke-opacity="0.55"/>
+<text x="438" y="262" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#e2e8f0">Solidity 0.8.17</text>
+<rect x="603" y="240" width="171" height="34" rx="17" fill="#ffffff" fill-opacity="0.07" stroke="#10b981" stroke-opacity="0.55"/>
+<text x="621" y="262" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#e2e8f0">Polygon testnet</text>
+<rect x="786" y="240" width="135" height="34" rx="17" fill="#ffffff" fill-opacity="0.07" stroke="#10b981" stroke-opacity="0.55"/>
+<text x="804" y="262" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#e2e8f0">Flask 2.3.3</text>
+<rect x="933" y="240" width="198" height="34" rx="17" fill="#ffffff" fill-opacity="0.07" stroke="#10b981" stroke-opacity="0.55"/>
+<text x="951" y="262" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#e2e8f0">8 asnaf categories</text>
+</svg>

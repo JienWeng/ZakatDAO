@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}DAO Governance - Zakat DAO{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/dao.css">
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-2">DAO Governance</h1>
+            <p class="lead text-muted mb-0">Decentralized decision making for Zakat distribution</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('list_proposals') }}" class="btn btn-outline-primary">
+                <i class="bi bi-list-check me-2"></i>All Proposals
+            </a>
+            <a href="{{ url_for('dao_tokens') }}" class="btn btn-outline-primary">
+                <i class="bi bi-coin me-2"></i>Governance Tokens
+            </a>
+            {% if not is_donor and not is_admin %}
+            <a href="{{ url_for('donor_login') }}" class="btn btn-primary">
+                <i class="bi bi-person me-2"></i>Donor Login
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="governance-card p-4 mb-4">
+        <h4 class="mb-3">About DAO Governance</h4>
+        <p>Zakat DAO uses a hybrid governance model where:</p>
+        <ul>
+            <li>Authority votes have 50% weight</li>
+            <li>Donor votes have 50% collective weight</li>
+            <li>Minimum 3 votes required for decisions</li>
+            <li>24-hour voting window</li>
+            <li>60% approval threshold required</li>
+        </ul>
+    </div>
+
+    <div class="card proposal-card mb-4">
+        <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Active Proposals</h5>
+            {% if is_admin %}
+            <div class="btn-group">
+                <a href="{{ url_for('disburse_funds') }}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i>New Disbursement
+                </a>
+                <a href="{{ url_for('propose_allocation') }}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-gear me-1"></i>New Allocation
+                </a>
+            </div>
+            {% endif %}
+        </div>
+        <div class="card-body p-0">
+            {% if proposals %}
+                <div class="list-group list-group-flush">
+                    {% for id, proposal in proposals.items() %}
+                        <div class="list-group-item list-group-item-action p-4">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <h5 class="mb-1">
+                                        {% if proposal.type == 'allocation' %}
+                                            {{ proposal.allocation_type|title }} Allocation Proposal
+                                        {% else %}
+                                            Disbursement to {{ proposal.disbursement_data.user }}
+                                        {% endif %}
+                                    </h5>
+                                    <p class="mb-1 text-muted">
+                                        {% if proposal.type == 'allocation' %}
+                                            Policy change proposal for {{ proposal.allocation_type }} distributions
+                                        {% else %}
+                                            Amount: {{ format_amount(proposal.disbursement_data.amount) }}
+                                        {% endif %}
+                                    </p>
+                                    <small>Created by: {{ proposal.created_by }} • Expires: {{ proposal.expires_at }}</small>
+                                </div>
+                                <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                                    <span class="badge bg-primary mb-2 d-block d-md-inline-block">
+                                        {{ proposal.votes.authorities|length + proposal.votes.donors|length }} votes
+                                    </span>
+                                    <a href="{{ url_for('view_proposal', proposal_id=id) }}" 
+                                       class="btn btn-sm btn-outline-primary ms-md-2">
+                                        <i class="bi bi-arrow-right me-1"></i>Review & Vote
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center p-4">
+                    <p class="text-muted mb-0">No active proposals at this time.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

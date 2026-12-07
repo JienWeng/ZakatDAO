@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Donation Confirmation - Zakat DAO{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/confirmation.css">
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="alert alert-success mb-4">
+                <h2 class="alert-heading">Donation Complete!</h2>
+                <p>Thank you for your contribution to Zakat DAO.</p>
+            </div>
+            
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h3 class="mb-0">Donation Details</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5>Zakat Type</h5>
+                            <p class="lead">{{ donation.zakat_type_name }}</p>
+                            
+                            <h5>Amount</h5>
+                            <p class="lead">${{ "%.2f"|format(donation.amount|float) }}</p>
+                            
+                            <h5>Donor</h5>
+                            <p>{{ donation.user }}</p>
+                            
+                            <h5>Date</h5>
+                            <p>{{ donation.timestamp }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            {% if qr_code %}
+                            <div class="qr-code-container mb-3">
+                                <img src="data:image/png;base64,{{ qr_code }}" class="img-fluid" alt="Voucher QR Code">
+                            </div>
+                            {% endif %}
+                            
+                            <h5>Voucher Code</h5>
+                            <div class="voucher-code bg-light p-2 rounded">
+                                {{ donation.voucher_code }}
+                            </div>
+                            <small class="text-muted">Keep this code to track your donation</small>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <h5>Tax Rebate Information</h5>
+                        {% if donation.zakat_type_id %}
+                            {% set tax_rebate = donation.zakat_type_id|int|attr_from_dict(zakat_types_by_id, 'tax_rebate', 0) %}
+                            <p>This donation qualifies for a {{ tax_rebate }}% tax rebate under {{ donation.zakat_type_name }}.</p>
+                        {% else %}
+                            <p>No specific Zakat type selected. Please consult with a tax professional regarding tax deductions.</p>
+                        {% endif %}
+                        <small>Note: This is a simulation. Please consult with a tax professional for actual tax advice.</small>
+                    </div>
+                    
+                    <div class="d-grid gap-2 mt-4">
+                        <a href="/voucher/{{ donation.voucher_code }}" class="btn btn-primary">Track Your Donation</a>
+                        <a href="/" class="btn btn-outline-secondary">Return to Homepage</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center no-print">
+                <button onclick="window.print()" class="btn btn-primary">
+                    <i class="bi bi-printer me-2"></i>Print Receipt
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

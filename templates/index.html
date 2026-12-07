@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Zakat DAO - Blockchain-Based Zakat Management{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/home.css">
+{% endblock %}
+
+{% block content %}
+<section class="hero text-center text-white">
+    <div class="container">
+        <h1 class="display-4 fw-bold mb-4">Transparent Zakat Management</h1>
+        <p class="lead mb-4 fw-light" style="font-size: 1.3rem">
+            A blockchain-inspired platform for managing and distributing Zakat funds with complete transparency and efficiency
+        </p>
+        <div class="d-flex justify-content-center gap-3">
+            <a href="/donate" class="btn btn-light btn-lg px-4">Make a Contribution</a>
+            <a href="/ledger" class="btn btn-outline-light btn-lg px-4">View Ledger</a>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="icon-circle">
+                            <i class="bi bi-shield-lock"></i>
+                        </div>
+                        <h3 class="h4 mb-3">Secure</h3>
+                        <p class="text-muted mb-0">Every transaction is recorded in an immutable blockchain-style ledger, ensuring complete transparency and security.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="icon-circle">
+                            <i class="bi bi-robot"></i>
+                        </div>
+                        <h3 class="h4 mb-3">AI-Powered</h3>
+                        <p class="text-muted mb-0">Our AI system helps distribute funds efficiently to those who need it most, based on multiple factors.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="icon-circle">
+                            <i class="bi bi-geo-alt"></i>
+                        </div>
+                        <h3 class="h4 mb-3">Traceable</h3>
+                        <p class="text-muted mb-0">Track your contributions and see how they're being used with our transparent voucher system.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="quick-donate p-4 p-md-5 mb-5">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h2 class="mb-3">Ready to Contribute?</h2>
+                    <p class="lead text-muted mb-4">Your Zakat can make a real difference in someone's life. All contributions are tracked transparently.</p>
+                </div>
+                <div class="col-md-4 text-center text-md-end">
+                    <a href="/donate" class="btn btn-primary btn-lg px-4">
+                        Start Contributing
+                        <i class="bi bi-arrow-right ms-2"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mb-4">
+            <h2>Choose Your Role</h2>
+            <p class="lead text-muted">Access the platform based on your role</p>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="icon-circle">
+                            <i class="bi bi-person-heart"></i>
+                        </div>
+                        <h3 class="h4 mb-3">Donor</h3>
+                        <p class="text-muted mb-4">Track your donations and participate in DAO voting</p>
+                        <a href="/dao" class="btn btn-outline-primary">Access Donor Portal</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="icon-circle">
+                            <i class="bi bi-shield-lock"></i>
+                        </div>
+                        <h3 class="h4 mb-3">Authority</h3>
+                        <p class="text-muted mb-4">Manage disbursements and governance decisions</p>
+                        <a href="/admin/login" class="btn btn-outline-success">Authority Login</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="icon-circle">
+                            <i class="bi bi-gift"></i>
+                        </div>
+                        <h3 class="h4 mb-3">Make a Donation</h3>
+                        <p class="text-muted mb-4">Contribute Zakat to help those in need</p>
+                        <a href="/donate" class="btn btn-outline-info">Donate Now</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

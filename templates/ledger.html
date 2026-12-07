@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Public Ledger - Zakat DAO{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/ledger.css">
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="/static/js/blockchain-viz.js"></script>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="/static/js/chain-explorer.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const viewer = new ChainExplorer('blockchain-viewer');
+    fetch('/api/ledger.json')
+        .then(response => response.ok ? response.json() : Promise.reject(`Status ${response.status}`))
+        .then(data => {
+            if (data?.transactions?.length > 0) {
+                viewer.update(data.transactions);
+            }
+        })
+        .catch(error => {
+            document.querySelector('#blockchain-viewer .loading-message').innerHTML = 
+                `Failed to load blockchain data: ${error}`;
+        });
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-2">Public Transaction Ledger</h1>
+            <p class="lead text-muted mb-0">Complete transparency of all donations and disbursements</p>
+        </div>
+        <a href="/api/ledger.json" class="btn btn-outline-primary" target="_blank">
+            <i class="bi bi-code-square me-2"></i>View JSON API
+        </a>
+    </div>
+
+    <!-- Blockchain Visualization -->
+    <div id="blockchain-viewer" class="chain-container mb-4">
+        <div class="loading-message">Loading blockchain visualization...</div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <h6 class="text-muted mb-1">Total Donations</h6>
+                <h4>{{ format_amount(total_donated) }}</h4>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <h6 class="text-muted mb-1">Total Disbursed</h6>
+                <h4>{{ format_amount(total_disbursed) }}</h4>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <h6 class="text-muted mb-1">Active Blocks</h6>
+                <h4>{{ transactions|length }}</h4>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-form">
+        <h5>Filter Transactions</h5>
+        <form method="GET" action="/ledger" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Transaction Type</label>
+                <select name="type" class="form-select">
+                    <option value="">All Types</option>
+                    <option value="IN" {% if filters.transaction_type == 'IN' %}selected{% endif %}>Donations (IN)</option>
+                    <option value="OUT" {% if filters.transaction_type == 'OUT' %}selected{% endif %}>Disbursements (OUT)</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Voucher ID</label>
+                <input type="text" name="voucher" class="form-control" placeholder="Enter voucher ID" value="{{ filters.voucher_code or '' }}">
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">Apply Filters</button>
+                <a href="/ledger" class="btn btn-outline-secondary ms-2">Clear Filters</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Transaction History -->
+    <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Blockchain-Style Ledger</h5>
+            <a href="/api/ledger.json" class="btn btn-sm btn-outline-secondary" target="_blank">JSON API</a>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Transaction ID</th>
+                            <th>Type</th>
+                            <th>Date</th>
+                            <th>Zakat Type</th>
+                            <th>Amount</th>
+                            <th>User</th>
+                            <th>Voucher ID</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if transactions %}
+                            {% for tx in transactions %}
+                            <tr class="{% if tx.transaction_type == 'IN' %}transaction-in{% elif tx.transaction_type == 'OUT' %}transaction-out{% else %}transaction-in{% endif %}">
+                                <td>
+                                    <span class="badge bg-secondary">{{ tx.transaction_id or 'N/A' }}</span>
+                                </td>
+                                <td>
+                                    {% if tx.transaction_type == 'IN' %}
+                                    <span class="badge bg-success">IN</span>
+                                    {% elif tx.transaction_type == 'OUT' %}
+                                    <span class="badge bg-primary">OUT</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">LEGACY</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ tx.timestamp or 'N/A' }}</td>
+                                <td>{{ tx.zakat_type_name or 'N/A' }}</td>
+                                <td>{{ format_amount(tx.amount|float) if tx.amount else 'RM 0.00' }}</td>
+                                <td>{{ tx.user or 'Anonymous' }}</td>
+                                <td>
+                                    {% if tx.voucher_code %}
+                                    <a href="/voucher/{{ tx.voucher_code }}" class="hash-link">
+                                        <span class="text-truncate d-inline-block" style="max-width: 150px;">{{ tx.voucher_code }}</span>
+                                    </a>
+                                    {% else %}
+                                    -
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center py-4">No transactions found matching your filters.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Section -->
+    <div class="mt-5">
+        <h3>About Our Blockchain-Style Ledger</h3>
+        <p>The Zakat DAO ledger is designed to provide maximum transparency and traceability for all donations:</p>
+        
+        <div class="row mt-4">
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">🔐 Immutable Records</h5>
+                        <p class="card-text">All donations and disbursements are recorded in an append-only ledger, ensuring that records cannot be altered after they are created.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">🔍 Full Traceability</h5>
+                        <p class="card-text">Every donation can be traced from donor to recipient using unique voucher IDs and transaction hashes.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">🌐 Open Access</h5>
+                        <p class="card-text">The entire ledger is publicly viewable by anyone, at any time, ensuring complete transparency and accountability.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

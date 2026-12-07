@@ -1,0 +1,20 @@
+{
+  "donor1@example.com": {
+    "password_hash": "0ead2060b65992dca4769af601a1b3a35ef38cfad2c2c465bb160ea764157c5d",
+    "vouchers": [],
+    "created_at": "2025-04-19T13:30:33.500117",
+    "donor_id": "DONOR-9323ee6a"
+  },
+  "donor2@example.com": {
+    "password_hash": "0ead2060b65992dca4769af601a1b3a35ef38cfad2c2c465bb160ea764157c5d",
+    "vouchers": [],
+    "created_at": "2025-04-19T13:50:07.409909",
+    "donor_id": "DONOR-01c7d804"
+  },
+  "donor3@example.com": {
+    "password_hash": "0ead2060b65992dca4769af601a1b3a35ef38cfad2c2c465bb160ea764157c5d",
+    "vouchers": [],
+    "created_at": "2025-04-19T20:05:28.564465",
+    "donor_id": "DONOR-c6344569"
+  }
+}

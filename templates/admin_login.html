@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Login - Zakat DAO{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/admin.css">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="login-container">
+        <div class="text-center mb-4">
+            <div class="stat-circle mb-3">
+                <i class="bi bi-shield-lock"></i>
+            </div>
+            <h1 class="h3">Zakat DAO</h1>
+            <p class="text-muted">Administrator Access</p>
+        </div>
+        
+        <div class="admin-card card">
+            <div class="card-body p-4">
+                <h4 class="card-title mb-4">Login</h4>
+                
+                {% if error %}
+                <div class="alert alert-danger">{{ error }}</div>
+                {% endif %}
+                
+                <form method="POST" action="{{ url_for('admin_login') }}">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <input type="text" class="form-control" id="username" name="username" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">Login</button>
+                        <a href="/" class="btn btn-link">Back to Home</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="text-center mt-3">
+            <small class="text-warning" style="font-size: 1.2rem; font-weight: bold; color: #f39c12;">
+                For demo purposes, use:<br>
+                Username: admin<br>
+                Password: admin123
+            </small>
+        </div>
+    </div>
+</div>
+{% endblock %}

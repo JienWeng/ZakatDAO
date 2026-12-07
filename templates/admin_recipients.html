@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Recipients Management - Zakat DAO{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/admin.css">
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="row g-4 mb-4">
+        {% for stat in stats %}
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="card-body text-center">
+                    <h6 class="card-title">{{ stat.title }}</h6>
+                    <h3>{{ stat.value }}</h3>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% for category, recipients in recipients_by_category.items() %}
+    <div class="admin-card card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">{{ category }}</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Family Size</th>
+                            <th>Monthly Income</th>
+                            <th>Priority Base</th>
+                            <th>Last Disbursement</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for recipient in recipients %}
+                        <tr>
+                            <td>{{ recipient.id }}</td>
+                            <td>{{ recipient.name }}</td>
+                            <td>{{ recipient.family_size }}</td>
+                            <td>RM {{ "%.2f"|format(recipient.monthly_income) }}</td>
+                            <td>
+                                {% if recipient.priority_base >= 8.0 %}
+                                <span class="badge bg-danger">High ({{ "%.1f"|format(recipient.priority_base) }})</span>
+                                {% elif recipient.priority_base >= 5.0 %}
+                                <span class="badge bg-warning">Medium ({{ "%.1f"|format(recipient.priority_base) }})</span>
+                                {% else %}
+                                <span class="badge bg-info">Low ({{ "%.1f"|format(recipient.priority_base) }})</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ recipient.last_disbursement or 'Never' }}</td>
+                            <td>
+                                <button class="btn btn-sm btn-primary">View History</button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

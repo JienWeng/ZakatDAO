@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}Proposals - Zakat DAO{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/dao.css">
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-2">Proposals</h1>
+            <p class="lead text-muted mb-0">Review and vote on active proposals</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('dao_dashboard') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Back to Dashboard
+            </a>
+            {% if is_admin %}
+            <a href="{{ url_for('disburse_funds') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>Create Proposal
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Filters Sidebar -->
+        <div class="col-md-3">
+            <div class="card filter-sidebar">
+                <div class="card-header bg-transparent border-0">
+                    <h5 class="mb-0">Filters</h5>
+                </div>
+                <div class="card-body">
+                    <form method="GET" action="{{ url_for('list_proposals') }}">
+                        <div class="mb-3">
+                            <label class="form-label">Status</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="status" value="all" id="status-all" 
+                                       {% if not request.args.get('status') or request.args.get('status') == 'all' %}checked{% endif %}>
+                                <label class="form-check-label" for="status-all">All</label>
+                            </div>
+                            {% for status in ['active', 'approved', 'rejected', 'expired'] %}
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="status" value="{{ status }}" 
+                                       id="status-{{ status }}"
+                                       {% if request.args.get('status') == status %}checked{% endif %}>
+                                <label class="form-check-label" for="status-{{ status }}">{{ status|title }}</label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <button type="submit" class="btn btn-outline-primary w-100">Apply Filters</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Proposals List -->
+        <div class="col-md-9">
+            {% if proposals %}
+            <div class="row g-4">
+                {% set sorted_proposals = proposals.items()|sort(attribute='1.created_at', reverse=True) %}
+                {% for id, proposal in sorted_proposals %}
+                {% set show_proposal = true %}
+                {% if request.args.get('status') != 'all' %}
+                    {% if request.args.get('status') == 'active' and proposal.status == 'expired' %}
+                        {% set show_proposal = false %}
+                    {% elif request.args.get('status') and proposal.status != request.args.get('status') %}
+                        {% set show_proposal = false %}
+                    {% endif %}
+                {% endif %}
+                
+                {% if show_proposal %}
+                <div class="col-12">
+                    <div class="card proposal-card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-secondary me-2">{{ proposal.type|title }}</span>
+                                <span class="text-muted">#{{ id[:8] }}</span>
+                            </div>
+                            <span class="badge bg-{{ 
+                                'primary' if proposal.status == 'active' else 
+                                'success' if proposal.status == 'approved' else 
+                                'danger' if proposal.status == 'rejected' else 
+                                'secondary' 
+                            }}">
+                                {{ proposal.status|title }}
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    {% if proposal.type == 'allocation' %}
+                                    <h5 class="mb-3">Asnaf Allocation Changes</h5>
+                                    <div class="row g-3">
+                                        {% for key, value in proposal.proposed_changes.items() %}
+                                        <div class="col-md-6">
+                                            <div class="p-2 border rounded">
+                                                <div class="d-flex justify-content-between mb-1">
+                                                    <span class="fw-medium">{{ key|title }}</span>
+                                                    <span class="text-primary">{{ value.percentage }}%</span>
+                                                </div>
+                                                <small class="text-muted d-block">
+                                                    {{ value.categories|join(', ') }}
+                                                </small>
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    {% else %}
+                                    <h5 class="mb-3">Disbursement Details</h5>
+                                    {% if proposal.disbursement_data %}
+                                    <dl class="row mb-0">
+                                        <dt class="col-sm-3">Recipient</dt>
+                                        <dd class="col-sm-9">{{ proposal.disbursement_data.user }}</dd>
+                                        
+                                        <dt class="col-sm-3">Amount</dt>
+                                        <dd class="col-sm-9">
+                                            <span class="text-success fw-medium">
+                                                {{ format_amount(proposal.disbursement_data.amount) }}
+                                            </span>
+                                        </dd>
+                                        
+                                        {% if proposal.disbursement_data.notes %}
+                                        <dt class="col-sm-3">Notes</dt>
+                                        <dd class="col-sm-9">{{ proposal.disbursement_data.notes }}</dd>
+                                        {% endif %}
+                                    </dl>
+                                    {% else %}
+                                    <p class="text-muted mb-0">Disbursement details not available</p>
+                                    {% endif %}
+                                    {% endif %}
+                                </div>
+
+                                <div class="col-md-4 border-start">
+                                    <div class="mb-3">
+                                        <small class="text-muted d-block mb-1">Created by</small>
+                                        <div class="fw-medium">{{ proposal.created_by }}</div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <small class="text-muted d-block mb-1">Created at</small>
+                                        <div>{{ proposal.created_at.split('T')[0] }}</div>
+                                    </div>
+                                    <div>
+                                        <small class="text-muted d-block mb-1">Voting Status</small>
+                                        <div class="progress mb-2" style="height: 8px;">
+                                            {% set authority_votes = proposal.votes.authorities|length %}
+                                            {% set donor_votes = proposal.votes.donors|length %}
+                                            {% set total_votes = authority_votes + donor_votes %}
+                                            
+                                            {% set authority_approves = proposal.votes.authorities.values()|selectattr('vote', 'equalto', 'approve')|list|length %}
+                                            {% set donor_approves = proposal.votes.donors.values()|selectattr('vote', 'equalto', 'approve')|list|length %}
+                                            
+                                            {% set authority_ratio = authority_approves / authority_votes if authority_votes > 0 else 0 %}
+                                            {% set donor_ratio = donor_approves / donor_votes if donor_votes > 0 else 0 %}
+                                            
+                                            {% set weighted_approval = (authority_ratio * 50) + (donor_ratio * 50) %}
+                                            
+                                            <div class="progress-bar {% if weighted_approval >= 60 %}bg-success{% else %}bg-warning{% endif %}" 
+                                                 role="progressbar" style="width: {{ weighted_approval }}%">
+                                            </div>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <div>
+                                                <small>{{ total_votes }} votes</small>
+                                                <small class="text-muted">({{ authority_approves }}/{{ authority_votes }} auth, {{ donor_approves }}/{{ donor_votes }} donors)</small>
+                                            </div>
+                                            <small class="{% if weighted_approval >= 60 %}text-success{% else %}text-warning{% endif %}">
+                                                {{ "%.1f"|format(weighted_approval) }}% approval
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <a href="{{ url_for('view_proposal', proposal_id=id) }}" 
+                                   class="btn btn-primary">Review Details & Vote</a>
+                                {% if proposal.expires_at %}
+                                <small class="text-muted">
+                                    {% if proposal.status == 'active' %}
+                                    Expires: {{ proposal.expires_at.split('T')[0] }}
+                                    {% else %}
+                                    {{ proposal.status|title }}: {{ proposal.expires_at.split('T')[0] }}
+                                    {% endif %}
+                                </small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center p-5">
+                <div class="mb-3">
+                    <i class="bi bi-inbox h1 text-muted"></i>
+                </div>
+                <h4>No Proposals Found</h4>
+                <p class="text-muted">There are no proposals matching your filters.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
