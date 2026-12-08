@@ -1,8 +1,19 @@
 {
   "devDependencies": {
-    "@nomiclabs/hardhat-etherscan": "^3.1.8",
-    "@nomiclabs/hardhat-waffle": "^2.0.6",
+    "@nomicfoundation/hardhat-ethers": "^3.1.4",
+    "@nomicfoundation/hardhat-verify": "^2.1.4",
+    "@openzeppelin/contracts": "^4.9.6",
     "dotenv": "^16.5.0",
+    "ethers": "^6.17.0",
     "hardhat": "^2.23.0"
+  },
+  "overrides": {
+    "tmp": "^0.2.4",
+    "cookie": "^0.7.0",
+    "ws": "^8.23.1",
+    "serialize-javascript": "^7.1.5",
+    "minimatch@>=7.0.0 <=11.0.7": "^11.0.11",
+    "diff@>=6.0.0 <=8.0.2": "^9.0.0",
+    "glob@<=14.0.5": "^15.0.2"
   }
 }
