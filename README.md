@@ -154,7 +154,7 @@ The aim is a zakat system where every donation, vote and disbursement is publicl
 | Front end | Bootstrap 5.3, Bootstrap Icons, Chart.js, three.js (all via CDN) |
 | Smart contract | Solidity 0.8.17, OpenZeppelin ERC-20 and Ownable |
 | Tooling | Hardhat 2.23, hardhat-waffle, hardhat-etherscan |
-| Network | Polygon Mumbai testnet via Alchemy, verification on Polygonscan |
+| Network | Polygon Amoy testnet, verification on Polygonscan |
 | Data | JSON and CSV files in `data/` |
 | Vouchers | qrcode, Pillow |
 | Payments | Touch 'n Go eWallet (simulated) |
@@ -180,11 +180,11 @@ Open <http://127.0.0.1:5000>. For the admin pages, set `ZAKATDAO_ADMIN_PASSWORD`
 
 ### Deploy the governance token (optional)
 
-Create a `.env` file with `ALCHEMY_API_KEY`, `PRIVATE_KEY` and `POLYGONSCAN_API_KEY`, then run:
+Create a `.env` file with `PRIVATE_KEY`, `POLYGONSCAN_API_KEY` and optionally `AMOY_RPC_URL`, then run:
 
 ```bash
 npm install
-npx hardhat run scripts/deploy.js --network mumbai
+npx hardhat run scripts/deploy.js --network amoy
 ```
 
 `scripts/deploy.js` deploys `ZakatGovernanceToken`, waits for 6 block confirmations and then verifies the contract on Polygonscan.
